@@ -57,7 +57,7 @@ In addition, the following volume mount must be present:
 |---|---|
 | `/app/data` | Contains a JSON mapping of from AoC ID to Discord ID, AoC star data, and caches |
 
-
+You must also remember to change the cutoff time in `/eshop/src/cutoff.tsx` to the current year if you want your shop to be open.
 ## Local development
 
 ### Architecture
