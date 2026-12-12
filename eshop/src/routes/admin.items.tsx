@@ -16,6 +16,7 @@ export default function Items() {
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [description, setDescription] = useState<string | undefined>(undefined);
   const [starCost, setStarCost] = useState<string | undefined>(undefined);
+  const [requiredStars, setRequiredStars] = useState<string | undefined>(undefined);
   const [stockCount, setStockCount] = useState<string | undefined>(undefined);
   const [maxPerUser, setMaxPerUser] = useState<string | undefined>(undefined);
   const [order, setOrder] = useState<string | undefined>(undefined);
@@ -28,6 +29,7 @@ export default function Items() {
     setImageUrl(editingItem?.image_url ?? "");
     setDescription(editingItem?.description ?? "");
     setStarCost(editingItem?.star_cost?.toString() ?? "");
+    setRequiredStars(editingItem?.star_cost?.toString() ?? "");
     setStockCount(editingItem?.stock_count?.toString() ?? "");
     setMaxPerUser(editingItem?.max_per_user?.toString() ?? "");
     setOrder(editingItem?.order.toString() ?? "");
@@ -65,6 +67,7 @@ export default function Items() {
             <TableHead className="w-[250px]">Image URL</TableHead>
             <TableHead>Description</TableHead>
             <TableHead>Star Cost</TableHead>
+            <TableHead>Required Stars</TableHead>
             <TableHead>Stock</TableHead>
             <TableHead>Max per User</TableHead>
           </TableRow>
@@ -84,6 +87,7 @@ export default function Items() {
               <TableCell className="w-[250px] break-all">{item.image_url}</TableCell>
               <TableCell>{item.description}</TableCell>
               <TableCell>{item.star_cost}</TableCell>
+              <TableCell>{item.required_stars}</TableCell>
               <TableCell>{item.stock_count}</TableCell>
               <TableCell>{item.max_per_user}</TableCell>
             </TableRow>
@@ -114,6 +118,8 @@ export default function Items() {
           <Input type="text" label="Description" placeholder="Description" name="description" value={description} onChange={e => setDescription(e.target.value)} />
 
           <Input type="number" label="Star Cost" placeholder="Star Cost" name="star_cost" value={starCost} onChange={e => setStarCost(e.target.value)} />
+
+          <Input type="number" label="Required Stars" placeholder="Required Stars" name="required_stars" value={requiredStars} onChange={e => setRequiredStars(e.target.value)} />
 
           <Input type="number" label="Stock Count" placeholder="Stock Count" name="stock_count" value={stockCount} onChange={e => setStockCount(e.target.value)} />
 
@@ -191,6 +197,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const image_url = formData.get("image_url");
   const description = formData.get("description");
   const star_cost = parseInt(formData.get("star_cost") as string);
+  const required_stars = parseInt(formData.get("required_stars") as string);
   const stock_count = parseInt(formData.get("stock_count") as string);
   const max_per_user = parseInt(formData.get("max_per_user") as string);
   const order = parseInt(formData.get("order") as string);
@@ -205,7 +212,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
   if (method == "new") {
     // Add the item to the database
-    createShopItem(image_url, name, description, star_cost, stock_count, max_per_user);
+    createShopItem(image_url, name, description, star_cost, stock_count, max_per_user, required_stars);
   }
   else {
     if (isNaN(parseInt(method))) {
@@ -218,7 +225,7 @@ export async function action({ request }: ActionFunctionArgs) {
     }
 
     // Edit the item in the database
-    updateShopItem(parseInt(method as string), image_url, name, description, star_cost, stock_count, max_per_user, order);
+    updateShopItem(parseInt(method as string), image_url, name, description, star_cost, stock_count, max_per_user, order, required_stars);
   }
 
   return new Response(null);

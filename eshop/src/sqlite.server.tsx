@@ -64,6 +64,11 @@ const schema_updates = [
   ALTER TABLE shop_items ADD COLUMN \`order\` INTEGER NOT NULL DEFAULT 0;
   UPDATE shop_items SET \`order\` = id-1;
   `,
+
+  `
+  ALTER TABLE shop_items 
+  ADD COLUMN required_stars INTEGER NOT NULL DEFAULT (0);
+  `,
 ];
 
 export type User = {
@@ -84,6 +89,7 @@ export type ShopItem = {
   name: string;
   description: string;
   star_cost: number;
+  required_stars: number;
   stock_count: number;
   max_per_user: number;
   order: number;
@@ -171,19 +177,19 @@ export function getShopItemById(id: number): ShopItem {
   return db.prepare("SELECT * FROM shop_items WHERE id = ?").get(id) as ShopItem;
 }
 
-export function createShopItem(image_url: string, name: string, description: string, star_cost: number, stock_count: number, max_per_user: number): ShopItem {
+export function createShopItem(image_url: string, name: string, description: string, star_cost: number, stock_count: number, max_per_user: number, required_stars: number): ShopItem {
   let inserted_id;
 
   // Wrap in a transaction to prevent count from changing
   db.transaction(() => {
     const count = db.prepare("SELECT count(*) FROM shop_items").pluck().get();
-    inserted_id = db.prepare("INSERT INTO shop_items (image_url, name, description, star_cost, stock_count, max_per_user, `order`) VALUES (?, ?, ?, ?, ?, ?, ?)").run(image_url, name, description, star_cost, stock_count, max_per_user, count).lastInsertRowid;
+    inserted_id = db.prepare("INSERT INTO shop_items (image_url, name, description, star_cost, stock_count, max_per_user, `order`, required_stars) VALUES (?, ?, ?, ?, ?, ?, ?)").run(image_url, name, description, star_cost, stock_count, max_per_user, count, required_stars).lastInsertRowid;
   })();
   return db.prepare("SELECT * FROM shop_items WHERE id = ?").get(inserted_id) as ShopItem;
 }
 
-export function updateShopItem(id: number, image_url: string, name: string, description: string, star_cost: number, stock_count: number, max_per_user: number, order: number) {
-  db.prepare("UPDATE shop_items SET image_url = ?, name = ?, description = ?, star_cost = ?, stock_count = ?, max_per_user = ? WHERE id = ?").run(image_url, name, description, star_cost, stock_count, max_per_user, id);
+export function updateShopItem(id: number, image_url: string, name: string, description: string, star_cost: number, stock_count: number, max_per_user: number, order: number, required_stars: number) {
+  db.prepare("UPDATE shop_items SET image_url = ?, name = ?, description = ?, star_cost = ?, stock_count = ?, max_per_user = ?, required_stars = ? WHERE id = ?").run(image_url, name, description, star_cost, stock_count, max_per_user, required_stars, id);
 
   // Reorder if necessary
   db.transaction(() => {

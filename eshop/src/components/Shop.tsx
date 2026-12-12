@@ -92,6 +92,7 @@ export const Shop: FunctionComponent<ShopProps> = ({ shop_items, className }) =>
             <div
               className="absolute bottom-0 w-full translate-y-10 transform-gpu flex justify-between items-center p-4 opacity-0 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100"
             >
+              <Stars amount={item.required_stars} className="text-christmasBeige" />
               <Stars amount={item.star_cost} className="text-christmasBeige" />
               {!isPostCutoff && (
                 <fetcher.Form method="post" action="shop/purchase">

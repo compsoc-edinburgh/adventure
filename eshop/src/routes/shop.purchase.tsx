@@ -75,6 +75,11 @@ export async function action({ request }: ActionFunctionArgs) {
       return acc + item.star_cost;
     }, 0);
 
+    if (user.gained_stars < item.required_stars) {
+        transactionFailureMessage = "You do not have enough stars to purchase this item.";
+        return;
+    }
+
     if (user.gained_stars - total_cost - item.star_cost < 0) {
       transactionFailureMessage = "You do not have enough stars to purchase this item.";
       return;
